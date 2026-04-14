@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác - TNXH - Lớp 3</title>
+    <style>
+        /* CSS Reset và cấu hình cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* I.A. Yêu cầu tiêu đề */
+        .header-3d {
+            background-color: #4CAF50; /* Nền xanh lá */
+            color: #FFEB3B; /* Chữ màu vàng */
+            border: 4px solid #2E7D32;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 8px 0 #1B5E20, 0 15px 20px rgba(0,0,0,0.4); /* Hiệu ứng nổi 3D rõ ràng */
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            position: relative;
+            top: 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #1976D2; /* Màu xanh dương */
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        /* I.B.1. Thanh công cụ dòng 3 */
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .info-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .score-box {
+            display: inline-block;
+            width: 60px;
+            height: 35px;
+            background-color: #fff;
+            border: 2px solid #dc3545;
+            color: #dc3545;
+            text-align: center;
+            line-height: 31px;
+            font-size: 18px;
+            border-radius: 4px;
+        }
+
+        .timer {
+            font-size: 20px;
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 5px 15px;
+            border-radius: 5px;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* I.B.2. Không gian câu hỏi có thanh cuộn */
+        .questions-container {
+            max-height: 50vh; /* Giới hạn chiều cao để có thanh cuộn */
+            overflow-y: auto;
+            padding: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+            pointer-events: none; /* Khóa chưa cho làm bài khi chưa bấm Bắt đầu */
+            opacity: 0.5;
+        }
+
+        .questions-container.active {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
+
+        .question-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .fill-input {
+            padding: 5px 10px;
+            font-size: 16px;
+            border: 1px solid #2196F3;
+            border-radius: 4px;
+            width: 200px;
+        }
+
+        /* I.B.3. Các nút chức năng cuối cùng */
+        .bottom-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s, opacity 0.3s;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed;
+            color: #666 !important;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-start { background-color: #2196F3; color: white; }
+        .btn-submit { background-color: #4CAF50; color: white; }
+        .btn-retry { background-color: #FF9800; color: white; }
+        .btn-answers { background-color: #9C27B0; color: white; }
+
+        /* Highlight cho phần Hiện đáp án */
+        .correct-text { color: #2E7D32; font-weight: bold; }
+        .wrong-text { color: #C62828; text-decoration: line-through; }
+        .answer-feedback { margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Tiêu đề -->
+    <div class="header-3d">Bài Kiểm Tra Tương Tác - TNXH – Lớp 3</div>
+    <div class="subtitle">Cô Nguyễn Thị Anh Thơ</div>
+
+    <!-- Thanh công cụ Đăng nhập & Thông tin -->
+    <div class="controls-row">
+        <div class="input-group">
+            <label><strong>Đăng nhập:</strong></label>
+            <input type="text" id="hoTen" placeholder="Họ và tên học sinh">
+            <input type="text" id="lop" placeholder="Lớp" style="width: 100px;">
+            <button id="btnLamBai" class="btn-start" onclick="startQuiz()">Làm bài</button>
+        </div>
+        
+        <div class="info-box">
+            <span>Điểm tổng:</span>
+            <div class="score-box" id="diemTong"></div>
+        </div>
+
+        <div class="info-box">
+            <span>Đồng hồ:</span>
+            <div class="timer" id="dongHo">400 s</div>
+        </div>
+    </div>
+
+    <!-- Không gian hiện câu hỏi -->
+    <div class="questions-container" id="khongGianCauHoi">
+        <!-- Câu hỏi sẽ được sinh ra từ JavaScript -->
+    </div>
+
+    <!-- Các nút chức năng cuối -->
+    <div class="bottom-controls">
+        <button id="btnNopBai" class="btn-submit" onclick="submitQuiz()" disabled>Nộp bài</button>
+        <button id="btnLamLai" class="btn-retry" onclick="retryQuiz()" disabled>Làm lại bài</button>
+        <button id="btnHienDapAn" class="btn-answers" onclick="showAnswers()" disabled>Hiện đáp án</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // CẤU HÌNH LIÊN KẾT GOOGLE APP SCRIPT TẠI ĐÂY
+    // ==========================================
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxJJdtThH9owN2DYU57Q-ajhwu_x701X43_yTIYlGZcrL_lkOiyxLYOi9iqPx1YroCE/exec";
+
+    // Dữ liệu ngân hàng 8 câu hỏi
+    const questionsData = [
+        { id: 1, type: "mc", text: "Câu 1. Con người hô hấp chủ yếu bằng cơ quan nào?", options: ["A. Dạ dày", "B. Tim", "C. Phổi", "D. Ruột"], correct: "C" },
+        { id: 2, type: "mc", text: "Câu 2. Việc làm nào sau đây giúp bảo vệ môi trường?", options: ["A. Vứt rác xuống sông", "B. Bẻ cành cây", "C. Đốt rác bừa bãi", "D. Bỏ rác đúng nơi quy định"], correct: "D" },
+        { id: 3, type: "mc", text: "Câu 3. Gia đình là nơi:", options: ["A. Chỉ có ông bà", "B. Chỉ có bố mẹ", "C. Mọi người yêu thương và chăm sóc nhau", "D. Chỉ để ăn và ngủ"], correct: "C" },
+        { id: 4, type: "mc", text: "Câu 4. Nước sạch có vai trò gì đối với con người?", options: ["A. Không cần thiết", "B. Chỉ để tưới cây", "C. Giúp con người sống và sinh hoạt hằng ngày", "D. Chỉ dùng để tắm"], correct: "C" },
+        { id: 5, type: "tf", text: "Câu 5. Phát biểu sau đây là đúng hay sai: “Ăn nhiều rau xanh giúp cơ thể khỏe mạnh.”", options: ["Đúng", "Sai"], correct: "Đúng" },
+        { id: 6, type: "tf", text: "Câu 6. Phát biểu sau đây là đúng hay sai: “Trẻ em không cần phải nghe lời ông bà, cha mẹ.”", options: ["Đúng", "Sai"], correct: "Sai" },
+        { id: 7, type: "fill", text: "Câu 7. Điền từ thích hợp vào chỗ trống trong phát biểu sau: “Con người cần __________ để thở và sống.”", correct: "không khí" },
+        { id: 8, type: "fill", text: "Câu 8. Điền từ thích hợp vào chỗ trống trong phát biểu sau: “Mỗi người cần giữ __________ sạch sẽ để phòng tránh bệnh tật.”", correct: "vệ sinh" }
+    ];
+
+    // Các biến trạng thái
+    let timerInterval;
+    let timeLeft = 400;
+    let isPlaying = false;
+    let hasSubmitted = false;
+    let answersRevealed = false;
+    const totalQuestions = questionsData.length;
+
+    // Khởi tạo giao diện câu hỏi
+    function renderQuestions() {
+        const container = document.getElementById("khongGianCauHoi");
+        container.innerHTML = "";
+
+        questionsData.forEach((q, index) => {
+            let html = `<div class="question-block" id="qBlock_${q.id}">
+                            <div class="question-title">${q.text}</div>`;
+            
+            if (q.type === "mc" || q.type === "tf") {
+                q.options.forEach((opt, optIndex) => {
+                    // Lấy chữ cái đầu (A, B, C, D) hoặc (Đúng, Sai) làm value
+                    let val = q.type === "mc" ? opt.charAt(0) : opt; 
+                    html += `<label class="option-label">
+                                <input type="radio" name="q_${q.id}" value="${val}">
+                                ${opt}
+                             </label>`;
+                });
+            } else if (q.type === "fill") {
+                html += `<input type="text" class="fill-input" id="q_${q.id}" placeholder="Nhập đáp án...">`;
+            }
+            
+            html += `<div class="answer-feedback" id="feedback_${q.id}"></div>
+                     </div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    // Bắt đầu làm bài
+    function startQuiz() {
+        const hoTenInput = document.getElementById("hoTen");
+        const lopInput = document.getElementById("lop");
+
+        if (hoTenInput.value.trim() === "" || lopInput.value.trim() === "") {
+            alert("Vui lòng điền đủ Họ và tên và Lớp để làm bài!");
+            return;
+        }
+
+        // Khóa input thông tin
+        hoTenInput.disabled = true;
+        lopInput.disabled = true;
+        document.getElementById("btnLamBai").disabled = true;
+
+        // Mở khóa không gian câu hỏi
+        document.getElementById("khongGianCauHoi").classList.add("active");
+        
+        // Mở khóa các nút chức năng
+        document.getElementById("btnNopBai").disabled = false;
+        document.getElementById("btnLamLai").disabled = false;
+        document.getElementById("btnHienDapAn").disabled = false;
+
+        // Bắt đầu đếm ngược
+        isPlaying = true;
+        hasSubmitted = false;
+        answersRevealed = false;
+        timeLeft = 400;
+        document.getElementById("dongHo").innerText = timeLeft + " s";
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("dongHo").innerText = timeLeft + " s";
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Hết giờ! Hệ thống tự động nộp bài.");
+                submitQuiz();
+            }
+        }, 1000);
+    }
+
+    // Xử lý nộp bài
+    function submitQuiz(isAuto = false) {
+        if (hasSubmitted) {
+            alert("Bạn đã nộp bài rồi!");
+            return;
+        }
+
+        clearInterval(timerInterval);
+        isPlaying = false;
+        
+        let correctCount = 0;
+
+        // Chấm điểm tự động
+        questionsData.forEach(q => {
+            let userAnswer = "";
+            if (q.type === "mc" || q.type === "tf") {
+                const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                if (selected) userAnswer = selected.value;
+            } else if (q.type === "fill") {
+                const inputElement = document.getElementById(`q_${q.id}`);
+                userAnswer = inputElement.value.trim().toLowerCase();
+            }
+
+            // So sánh đáp án
+            if (q.type === "fill") {
+                if (userAnswer === q.correct.toLowerCase()) {
+                    correctCount++;
+                }
+            } else {
+                if (userAnswer === q.correct) {
+                    correctCount++;
+                }
+            }
+        });
+
+        // Tính điểm: score = (correctCount × 10) / totalCount
+        let score = (correctCount * 10) / totalQuestions;
+        score = score.toFixed(1); // Làm tròn 1 chữ số thập phân
+
+        // Hiển thị điểm
+        document.getElementById("diemTong").innerText = score;
+
+        // Khóa giao diện nộp bài
+        hasSubmitted = true;
+        document.getElementById("btnNopBai").disabled = true;
+        
+        // Vô hiệu hóa chọn lại đáp án
+        disableAllInputs();
+
+        if (!isAuto && !answersRevealed) {
+            alert(`Nộp bài thành công! Bạn được ${score} điểm.`);
+        }
+
+        // Gọi hàm gửi dữ liệu lên Google Sheet
+        sendDataToSheet(score, correctCount);
+    }
+
+    // Gửi dữ liệu lên Google Sheet
+    function sendDataToSheet(diem, soDung) {
+        const hoTen = document.getElementById("hoTen").value.trim();
+        const lop = document.getElementById("lop").value.trim();
+
+        const payload = {
+            hoTen: hoTen,
+            lop: lop,
+            diem: parseFloat(diem),
+            soDung: soDung,
+            tongSoCau: totalQuestions
+        };
+
+        if (WEB_APP_URL === "DÁN_LINK_WEB_APP_EXEC_VÀO_ĐÂY") {
+            console.warn("Chưa cấu hình WEB_APP_URL. Dữ liệu chưa được lưu.");
+            return;
+        }
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            console.log("Đã gửi lệnh lưu điểm.");
+        })
+        .catch(error => {
+            console.error("Lỗi khi gửi dữ liệu:", error);
+        });
+    }
+
+    // Hiện đáp án
+    function showAnswers() {
+        if (!hasSubmitted) {
+            // Nếu chưa nộp bài mà bấm hiện đáp án thì tự động nộp bài ẩn để lấy điểm trước
+            submitQuiz(true); 
+        }
+
+        answersRevealed = true;
+        document.getElementById("btnHienDapAn").disabled = true;
+        
+        // Theo yêu cầu: Khi dùng nút này là không được làm lại bài
+        document.getElementById("btnLamLai").disabled = true;
+
+        questionsData.forEach(q => {
+            const feedbackBox = document.getElementById(`feedback_${q.id}`);
+            if (q.type === "mc" || q.type === "tf") {
+                const labels = document.querySelectorAll(`#qBlock_${q.id} .option-label`);
+                labels.forEach(label => {
+                    const radio = label.querySelector('input');
+                    // Reset class
+                    label.classList.remove('correct-text', 'wrong-text');
+                    
+                    if (radio.value === q.correct) {
+                        label.classList.add('correct-text'); // Hiển thị đáp án đúng màu xanh
+                    } else if (radio.checked && radio.value !== q.correct) {
+                        label.classList.add('wrong-text'); // Hiển thị câu sai đã chọn màu đỏ gạch ngang
+                    }
+                });
+                feedbackBox.innerHTML = `<span style="color:#2E7D32">Đáp án đúng: ${q.correct}</span>`;
+            } else if (q.type === "fill") {
+                const inputElement = document.getElementById(`q_${q.id}`);
+                const userAnswer = inputElement.value.trim().toLowerCase();
+                if (userAnswer === q.correct.toLowerCase()) {
+                    inputElement.style.borderColor = "#4CAF50";
+                    inputElement.style.backgroundColor = "#E8F5E9";
+                } else {
+                    inputElement.style.borderColor = "#F44336";
+                    inputElement.style.backgroundColor = "#FFEBEE";
+                }
+                feedbackBox.innerHTML = `<span style="color:#2E7D32">Đáp án đúng: ${q.correct}</span>`;
+            }
+        });
+    }
+
+    // Làm lại bài
+    function retryQuiz() {
+        if (answersRevealed) {
+            alert("Đã xem đáp án, không thể làm lại bài!");
+            return;
+        }
+
+        // Đặt lại các biến trạng thái (nhưng giữ nguyên Họ tên, Lớp)
+        hasSubmitted = false;
+        clearInterval(timerInterval);
+        
+        // Xóa điểm
+        document.getElementById("diemTong").innerText = "";
+        
+        // Kích hoạt lại nút Nộp bài
+        document.getElementById("btnNopBai").disabled = false;
+
+        // Reset DOM câu hỏi
+        renderQuestions();
+
+        // Bắt đầu lại bộ đếm
+        startQuiz();
+    }
+
+    // Khóa toàn bộ input khi nộp bài
+    function disableAllInputs() {
+        const inputs = document.querySelectorAll('#khongGianCauHoi input');
+        inputs.forEach(input => {
+            input.disabled = true;
+        });
+    }
+
+    // Chạy khi trang tải xong
+    window.onload = () => {
+        renderQuestions();
+    };
+</script>
+
+</body>
+</html>
